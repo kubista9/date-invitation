@@ -18,10 +18,7 @@
   select{width:100%;margin-top:6px;font:inherit;padding:.6em;border-radius:14px;border:1.5px solid var(--line);background:var(--cream);color:inherit}
   .row{border-top:1px dashed var(--line);padding-top:12px;margin-top:12px}
   .row h3{margin:0 0 6px;font-size:1rem}
-  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-  .chips .btn{min-height:36px;padding:.35em .9em;font-size:.85rem}
   .inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
-  .inline input[type=time]{width:auto}
   #out{width:100%;height:220px;font:12px/1.4 ui-monospace,monospace;border:1.5px solid var(--line);border-radius:14px;padding:.7em;background:var(--cream)}
 </style>
 </head>
@@ -29,7 +26,7 @@
 <main>
   <section class="card">
     <h1 style="font-size:1.5rem">Choose your dates</h1>
-    <p class="sub">Tap the days you want to offer. For each day set a time, where you'll meet, what you could do, and a note if you like. Then copy the result for your agent. Your timezone is taken from your computer. Nothing is saved or sent from this page.</p>
+    <p class="sub">Tap the days you want to offer. For each day set a time, where you'll meet, what you could do, and a note if you like. Press Done when you're finished. Your timezone is taken from your computer. Nothing is saved or sent from this page.</p>
   </section>
 
   <section class="card">
@@ -44,17 +41,18 @@
   </section>
 
   <section class="card">
-    <h2>3. Your choices</h2>
+    <h2>3. Finish</h2>
+    <p class="sub">When you are happy with your choices, press Done. Then return to your agent and paste the copied details.</p>
     <p class="err" id="msg" role="status"></p>
-    <textarea id="out" readonly aria-label="Your choices as JSON"></textarea>
-    <button class="btn ghost" id="copy" type="button" style="margin-top:8px">Copy</button>
+    <textarea id="out" readonly hidden aria-label="Your choices for your agent"></textarea>
+    <button class="btn ghost" id="done" type="button" style="margin-top:8px" disabled>Done</button>
   </section>
 </main>
 <script src="choose-times-core.js"></script>
 <script>
   const $ = (s) => document.querySelector(s), pad = (n) => String(n).padStart(2, "0");
   const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  const picked = new Map(); // date -> { time, tbd, period, note, location }, filled as you type
+  const picked = new Map(); // date -> { time, tbd, period, note, location, activities }, filled as you type
   let shown = 0;
   const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); kids.forEach((k) => e.append(k)); return e; };
 
@@ -71,7 +69,7 @@
       b.setAttribute("aria-label", label(key));
       b.addEventListener("click", () => {
         const on = !picked.has(key);
-        on ? picked.set(key, { time: "19:00", tbd: false, period: "evening", note: "", location: "", activities: "" }) : picked.delete(key);
+        on ? picked.set(key, { time: "19:00", tbd: true, period: "evening", note: "", location: "", activities: "" }) : picked.delete(key);
         b.setAttribute("aria-pressed", String(on));
         renderRows(); update();
       });
@@ -84,16 +82,23 @@
     $("#rowsCard").hidden = !picked.size;
     $("#rows").replaceChildren(...[...picked.keys()].sort().map((key) => {
       const v = picked.get(key), id = "r" + key;
-      const time = el("input", { type: "time", id: id + "t", value: v.time });
-      const tbd = el("input", { type: "checkbox", id: id + "b", checked: v.tbd });
-      const period = el("select", { id: id + "p", hidden: !v.tbd }, ...["morning", "afternoon", "evening"].map((p) => el("option", { value: p, textContent: p, selected: p === v.period })));
-      const sync = () => { time.disabled = tbd.checked; period.hidden = !tbd.checked; };
+      const when = el("select", { id: id + "when" },
+        el("option", { value: "morning", textContent: "Morning (time to decide)" }),
+        el("option", { value: "noon", textContent: "Noon (time to decide)" }),
+        el("option", { value: "afternoon", textContent: "Afternoon (time to decide)" }),
+        el("option", { value: "evening", textContent: "Evening (time to decide)" }),
+        el("option", { value: "night", textContent: "Night (time to decide)" }),
+        el("option", { value: "exact", textContent: "An exact hour" })
+      );
+      const hours = Array.from({ length: 24 }, (_, h) => `${pad(h)}:00`);
+      const hour = el("select", { id: id + "hour", hidden: true }, ...hours.map((h) => el("option", { value: h, textContent: h, selected: h === v.time })));
+      when.value = v.tbd ? v.period : "exact";
+      const sync = () => { hour.hidden = when.value !== "exact"; };
       const set = (patch) => { Object.assign(v, patch); update(); };
-      time.addEventListener("input", () => set({ time: time.value }));
-      tbd.addEventListener("change", () => { sync(); set({ tbd: tbd.checked }); });
-      period.addEventListener("change", () => set({ period: period.value }));
-      const chip = (text, t) => el("button", { className: "btn ghost", type: "button", textContent: text, onclick: () => { time.value = t; tbd.checked = false; sync(); set({ time: t, tbd: false }); } });
-      const place = el("input", { type: "text", maxLength: 80, placeholder: "Where will you meet? e.g. Utrecht Centraal", value: v.location });
+      // noon and night stay as chosen here; choose-times-core.js maps them to menu periods
+      when.addEventListener("change", () => { set(when.value === "exact" ? { time: hour.value, tbd: false } : { period: when.value, tbd: true }); sync(); });
+      hour.addEventListener("change", () => set({ time: hour.value, tbd: false }));
+      const place = el("input", { type: "text", maxLength: 80, placeholder: "Where will you meet? e.g. Central Station or Central Square", value: v.location });
       const acts = el("input", { type: "text", maxLength: 200, placeholder: "What could you do? e.g. Cinema, Dinner, A walk", value: v.activities });
       const note = el("input", { type: "text", maxLength: 120, placeholder: "Note (optional)", value: v.note });
       place.addEventListener("input", () => set({ location: place.value }));
@@ -101,9 +106,7 @@
       acts.addEventListener("input", () => set({ activities: acts.value }));
       sync();
       return el("div", { className: "row" }, el("h3", { textContent: label(key) }),
-        el("div", { className: "chips" }, chip("Morning 10:30", "10:30"), chip("Afternoon 15:00", "15:00"), chip("Evening 19:00", "19:00")),
-        el("div", { className: "inline" }, el("label", { htmlFor: id + "t", textContent: "Time" }), time,
-          el("label", {}, tbd, " Time to be decided"), period),
+        el("div", { className: "inline" }, el("label", { htmlFor: id + "when", textContent: "When?" }), when, hour),
         el("label", { className: "field", textContent: "Where?" }, place), el("label", { className: "field", textContent: "Activities (separate with commas)" }, acts), el("label", { className: "field", textContent: "Note" }, note));
     }));
   }
@@ -115,11 +118,18 @@
       { timezone });
     $("#msg").textContent = r.error || "";
     $("#out").value = r.json ? JSON.stringify(r.json, null, 2) : "";
+    $("#done").disabled = !r.json;
   }
   $("#more").addEventListener("click", () => addWeeks(4));
-  $("#copy").addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText($("#out").value); $("#msg").textContent = "Copied."; }
-    catch { $("#out").select(); $("#msg").textContent = "Select and copy the text above."; }
+  $("#done").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText($("#out").value);
+      $("#msg").textContent = "Done. Return to your agent and paste the copied details.";
+    } catch {
+      $("#out").hidden = false;
+      $("#out").select();
+      $("#msg").textContent = "Select and copy the details below, then return to your agent.";
+    }
   });
   addWeeks(4); update();
 </script>

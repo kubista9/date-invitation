@@ -33,6 +33,7 @@
     : "afternoon");
   const menu = (s, k) => s[k] || C.menus[period(s)][k];
   const hasActs = () => menu(state.slot, "activities").length > 0;
+  const hasFood = () => menu(state.slot, "food").length + menu(state.slot, "drinks").length > 0; // both empty skips the food step
 
   const el = (tag, props = {}, ...kids) => {
     const e = Object.assign(document.createElement(tag), props);
@@ -42,7 +43,7 @@
 
   // --- navigation
   function setLabels() {
-    const order = ["date", "food", ...(!state.slot || hasActs() ? ["activity"] : []), "note"];
+    const order = ["date", ...(!state.slot || hasFood() ? ["food"] : []), ...(!state.slot || hasActs() ? ["activity"] : []), "note"];
     document.querySelectorAll("[data-step] .label[data-n]").forEach((l) => {
       const i = order.indexOf(l.closest("[data-step]").dataset.step);
       if (i >= 0) l.textContent = `Step ${i + 1} of ${order.length}`; // skipped steps keep no label
@@ -125,7 +126,7 @@
   });
   $("#dateNext").addEventListener("click", () => {
     if (!state.slot) { $("#dateErr").textContent = "Please pick one option."; return; }
-    $("#dateErr").textContent = ""; show("food");
+    $("#dateErr").textContent = ""; show(hasFood() ? "food" : hasActs() ? "activity" : "note");
   });
 
   // Food, drinks and activities depend on the chosen slot.
@@ -153,7 +154,8 @@
   setLabels();
 
   $("#foodNext").addEventListener("click", () => show(hasActs() ? "activity" : "note"));
-  $("#noteBack").addEventListener("click", () => show(hasActs() ? "activity" : "food"));
+  $("#noteBack").addEventListener("click", () => show(hasActs() ? "activity" : hasFood() ? "food" : "date"));
+  $("#actBack").addEventListener("click", () => show(hasFood() ? "food" : "date"));
   $("#actNext").addEventListener("click", () => {
     if (!state.activity) { $("#actErr").textContent = "Please pick one option."; return; }
     $("#actErr").textContent = ""; show("note");
@@ -164,8 +166,8 @@
   const list = (set) => [...set].join(", ") || "No preference";
   const plan = () => [
     ["When", when(state.slot)],
-    ["Food", list(state.food)],
-    ["Drinks", list(state.drinks)],
+    ...(menu(state.slot, "food").length ? [["Food", list(state.food)]] : []),
+    ...(menu(state.slot, "drinks").length ? [["Drinks", list(state.drinks)]] : []),
     ...(hasActs() ? [["Activity", state.activity]] : []),
     ["Note", state.note || "—"],
   ];

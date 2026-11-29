@@ -91,6 +91,8 @@ let r = bo([{ date: "2026-12-13", tbd: true, period: "bogus", note: "free", acti
 assert.equal(JSON.stringify(r.json), JSON.stringify({ timezone: "Europe/Amsterdam", slots: [
   { start: "2026-12-12 19:00", location: "Utrecht", activities: ["Cinema", "bDinner/b", "A walk"] },
   { date: "2026-12-13", period: "evening", note: "free" }] }));
+assert.equal(bo([{ date: "2026-12-12", tbd: true, period: "noon" }, { date: "2026-12-13", tbd: true, period: "night" }], base)
+  .json.slots.map((s) => s.period).join(), "afternoon,evening");
 assert.match(bo([], base).error, /at least one/);
 assert.match(bo([{ date: "2026-12-12", time: "" }], base).error, /Add a time/);
 assert.match(bo([{ date: "2026-12-12", time: "25:00" }], base).error, /Add a time/);

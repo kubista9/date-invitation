@@ -4,7 +4,7 @@ A small, free, static website: a playful date invitation with a growing Yes butt
 
 ## Use it with an AI agent
 
-[skills/date-invitation/SKILL.md](skills/date-invitation/SKILL.md) is a Claude Code skill (this repo is a Claude Code plugin). Any other coding agent can follow it too. The agent interviews you one question at a time (name, skin, dates with a place, activities and note for each, food and drinks, GIF links), writes `config.js`, checks the site and deploys it to Netlify. You only answer questions and sign up for the free accounts it opens for you.
+[skills/date-invitation/SKILL.md](skills/date-invitation/SKILL.md) is a Claude Code skill (this repo is a Claude Code plugin). Any other coding agent can follow it too. The agent interviews you one question at a time (name, skin, dates with a place, activities and note for each, food and drinks, GIF links), writes `config.js`, checks the site and deploys it to the host you pick (Netlify, Cloudflare, GitHub Pages, your own machine, or another static host). You only answer questions and sign up for the free accounts it opens for you.
 
 ## Use it by hand
 

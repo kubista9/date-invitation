@@ -4,12 +4,13 @@
   const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
   const DATE_RE = /^\d{4}-\d\d-\d\d$/;
   const TZ_RE = /^[A-Za-z_]+(\/[A-Za-z0-9_+-]+)*$/;
-  const PERIODS = ["morning", "afternoon", "evening"];
+  // Noon and night are labels only: they use the afternoon and evening menus.
+  const PERIODS = { morning: "morning", noon: "afternoon", afternoon: "afternoon", evening: "evening", night: "evening" };
   const clean = (s, max) =>
     String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, max);
 
   // days: [{ date: "YYYY-MM-DD", time: "HH:MM", tbd, period, note, location, activities }]
-  // settings: { timezone }  (the page uses the computer's timezone)
+  // settings: { timezone }  (the computer's timezone). Used by choose-times.html and scripts/choose-times-cli.mjs.
   function buildOutput(days, settings) {
     if (!days.length) return { error: "Pick at least one day." };
     const slots = [];
@@ -18,7 +19,7 @@
       const slot = {};
       if (d.tbd) {
         slot.date = d.date;
-        slot.period = PERIODS.includes(d.period) ? d.period : "evening";
+        slot.period = Object.hasOwn(PERIODS, d.period) ? PERIODS[d.period] : "evening";
       } else {
         if (!TIME_RE.test(String(d.time || ""))) return { error: `Add a time for ${d.date}, or tick "time to be decided".` };
         slot.start = `${d.date} ${d.time}`;

@@ -25,7 +25,7 @@ if (!process.argv.includes("--env-only")) {
   const sandbox = { window: {} };
   vm.runInNewContext(readFileSync("config.js", "utf8"), sandbox, { timeout: 1000 });
   const empty = Object.entries(sandbox.window.CONFIG?.images || {})
-    .filter(([, v]) => !v.url && !v.giphy?.id && !v.hide).map(([page]) => page);
+    .filter(([, v]) => !v.url && !(typeof v.giphy === "string" ? v.giphy : v.giphy?.id) && !v.hide).map(([page]) => page);
   if (empty.length) console.warn(`"Placeholder for your GIF" still shows on: ${empty.join(", ")}. Add a GIF (your own clip is safest) or set hide: true.`);
   rmSync("dist", { recursive: true, force: true });
   mkdirSync("dist");

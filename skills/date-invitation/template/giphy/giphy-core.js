@@ -78,12 +78,15 @@
     selectedAt: new Date().toISOString(),
   });
   // Re-sanitize on read, so a hand-edited config can't inject anything.
-  const normalizeSelection = (s) =>
-    s && typeof s.id === "string" && ID_RE.test(s.id)
+  const normalizeSelection = (s) => {
+    // config.js may hold a plain GIPHY link; only the ID is kept, and the source link is rebuilt from it
+    if (typeof s === "string") s = { id: idFromLink(s), sourceUrl: `https://giphy.com/gifs/${idFromLink(s)}` };
+    return s && typeof s.id === "string" && ID_RE.test(s.id)
       ? { id: s.id, title: clean(s.title, 120), alt: clean(s.alt || s.title || "Animated GIF", 200),
           username: clean(s.username, 60), sourceUrl: cleanSource(s.sourceUrl),
           rendition: clean(s.rendition, 30) || RENDITION, selectedAt: clean(s.selectedAt, 40) }
       : null;
+  };
 
   const https = (u) => (/^https:\/\//.test(String(u || "")) ? String(u) : ""); // used as-is, never rewritten
   const mediaFor = (g, rendition) => {

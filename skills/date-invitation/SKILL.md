@@ -1,6 +1,6 @@
 ---
 name: date-invitation
-description: Builds and deploys a personal, playful date-invitation website for one person. Use when the user wants to invite someone on a date with a cute website (growing Yes button, runaway No, a plan builder, calendar file). The agent interviews the user page by page, writes config.js, checks the site and deploys it.
+description: Builds and deploys a personal, playful date-invitation website for one person. Use when the user wants to invite someone on a date with a cute website (a Yes button that grows while No shrinks, a plan builder, calendar file). The agent interviews the user page by page, writes config.js, checks the site and deploys it.
 ---
 
 # Date invitation: agent interview
@@ -43,7 +43,7 @@ Rules:
    - **Tenor** needs a direct link to the file, see below. **Wikimedia Commons** may be used only when the user checks the individual file's licence and supplies its direct file link.
 
    How to take each answer:
-   - **A GIPHY link** (page, embed or media link): run `npm run giphy-id -- "<link>"` and put the JSON it prints in `images.<page>.giphy`. That keeps only the ID, never a media URL. **Never** write a `giphy.com` or `media.giphy.com` link into `url`, and never search GIPHY yourself to pick GIFs. The invitation shows the GIF with GIPHY's own embed, which needs only the ID and no key.
+   - **A GIPHY link** (page, embed or media link): put the link as a string in `images.<page>.giphy`, for example `giphy: "https://giphy.com/gifs/cute-cat-abc123XYZ"`. The site keeps only the ID from it, never a media URL. **Never** write a `giphy.com` or `media.giphy.com` link into `url`, and never search GIPHY yourself to pick GIFs. The invitation shows the GIF with GIPHY's own embed, which needs only the ID and no key.
    - **A link from anywhere else:** only a direct link to a `.gif`, `.mp4` or `.webm` file works, put it in `url`. A web page link (for example `tenor.com/view/...`) is not a file: ask for the direct file link, or ask them to download it into `gifs/`. Tell them they are responsible for the licence, and that links to other sites can break.
    - **A file they filmed:** copy it into `gifs/` and set `url` to `gifs/<name>`.
    - If a GIPHY GIF later gets removed, its embed shows GIPHY's own message. (Only with an optional API key does the page show a "GIF unavailable" box. A key is also what turns on the search page `choose-gif.html`; mention it only if the user asks for searching.)
@@ -69,7 +69,7 @@ Open pages with `open <url>` on macOS, `xdg-open <url>` on Linux, `start <url>` 
 Edit the copied `config.js`, keeping its shape and replacing the example values (delete the example slots):
 
 - `recipientName`, `endpoint` (the Formspree link), `emailSubject` (keep the default unless asked), `invitationId` (make it unique, e.g. `date-<name>-<yyyymmdd>`), `timezone` (IANA name, the computer's), `event {title, durationMinutes, location}` (leave the defaults), `theme`, `effect`
-- `images.{open,ask,sad,happy,note,success} = {url, giphy?, hide?}`. Leave `url` empty and `giphy` out to show the placeholder. `giphy` is the entry printed by `npm run giphy-id`. `hide: true` removes the box for that page.
+- `images.{open,ask,sad,happy,note,success} = {url, giphy?, hide?}`. Leave `url` empty and `giphy` out to show the placeholder. `giphy` is a GIPHY link (a string; only its ID is used) or an entry copied from `choose-gif.html`. `hide: true` removes the box for that page.
 - `sadText`, `noMessages` (array)
 - `slots`: `{ start: "YYYY-MM-DD HH:MM", note?, location?, activities?, period?, food?, drinks? }` or `{ date: "YYYY-MM-DD", period, note?, location?, activities? }`. `start` is **local time in `timezone`**, no offset needed. Use double quotes and escape apostrophes carefully in notes (`"I'm there"` is fine).
 - `menus.{morning,afternoon,evening}.{food,drinks,activities}`: the defaults for dates that don't set their own.

@@ -8,6 +8,10 @@ import { join } from "node:path";
 import vm from "node:vm";
 
 const ID_RE = /^[A-Za-z0-9]{5,30}$/;
+// same link parser as the site, so a plain GIPHY link in config.js is checked too
+const G = {};
+vm.runInNewContext(readFileSync(new URL("../giphy/giphy-core.js", import.meta.url), "utf8"),
+  { window: G, document: {}, URL, URLSearchParams, fetch: () => {} });
 const REPORT = "giphy-report.json";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -26,7 +30,8 @@ function savedIds() {
     const sandbox = { window: {} };
     try { vm.runInNewContext(readFileSync(file, "utf8"), sandbox, { timeout: 1000 }); } catch { continue; }
     for (const [page, v] of Object.entries(sandbox.window.CONFIG?.images || {})) {
-      if (v?.giphy?.id) found.push({ id: String(v.giphy.id), file, page });
+      const id = typeof v?.giphy === "string" ? G.Giphy.idFromLink(v.giphy) : v?.giphy?.id;
+      if (id) found.push({ id: String(id), file, page });
     }
   }
   return found;

@@ -47,6 +47,10 @@ assert.deepEqual(Object.keys(sel).sort(), ["alt", "id", "rendition", "selectedAt
 assert.ok(!JSON.stringify(sel).includes("media"));
 assert.equal(sel.title, "Yay");
 assert.equal(G.normalizeSelection({ id: "../etc" }), null);
+// a plain GIPHY link in config.js works and keeps only the ID
+assert.equal(G.normalizeSelection("https://giphy.com/gifs/cute-aww-eyebleach-1d5Tfv7yEy2tSztA5k").id, "1d5Tfv7yEy2tSztA5k");
+assert.equal(G.normalizeSelection("https://giphy.com/gifs/cute-aww-eyebleach-1d5Tfv7yEy2tSztA5k").sourceUrl, "https://giphy.com/gifs/1d5Tfv7yEy2tSztA5k");
+assert.equal(G.normalizeSelection("https://example.com/gifs/x-1d5Tfv7yEy2tSztA5k"), null);
 
 // media URLs pass through untouched (query parameters kept); non-https is dropped
 assert.equal(G.mediaFor(g, "original").mp4, g.images.original.mp4);

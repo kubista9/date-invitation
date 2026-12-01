@@ -2,9 +2,41 @@
 
 A small, free, static website: a playful date invitation with a growing Yes button, a "No" that runs out of excuses, a plan builder (date, food, drinks, activity, note) and a calendar file. Plain HTML, CSS and JS. No build step, no dependencies.
 
+## See it first
+
+**Live demo:** https://date-invitation-demo.date-invitation-site.workers.dev (made for "John Doe", with drawn GIFs; demo replies go to a demo inbox).
+
+What the invitee goes through, page by page:
+
+1. **Opening ticket:** "John Doe, will you go on a date with me?" and an "Open your invitation" button.
+2. **The question:** each "No" shows a new message, makes Yes bigger and No smaller. After the last message a sad page opens with a "Try again 🥺" button.
+3. **Yes:** a celebration effect (confetti in the demo), then "Let's plan it".
+4. **Pick a date** from the options you offered, each with its own time (or part of the day), place and note.
+5. **Food and drinks:** the choices change with the time of day. This page is skipped when a date has no menus.
+6. **Activity** for that date, skipped when the date has none.
+7. **Note:** an optional message box.
+8. **Review and send:** the answer is emailed to you through Formspree.
+9. **Success:** for a date with a fixed time, a calendar file to download.
+
 ## Use it with an AI agent
 
 [skills/date-invitation/SKILL.md](skills/date-invitation/SKILL.md) is a Claude Code skill (this repo is a Claude Code plugin). Any other coding agent can follow it too. The agent interviews you one question at a time (name, skin, dates with a place, activities and note for each, food and drinks, GIF links), writes `config.js`, checks the site and deploys it to the host you pick (Netlify, Cloudflare, GitHub Pages, your own machine, or another static host). You only answer questions and sign up for the free accounts it opens for you.
+
+### What the agent asks you
+
+One question at a time, each with a default you can keep:
+
+1. **Who is the invitation for?** Their name.
+2. **"No" messages:** keep the 10 defaults, write your own, or have them drafted in a tone you pick. Then the sad-page text.
+3. **Celebration effect** when they press Yes: confetti, hearts, stars, balloons, snow or roses.
+4. **Dates:** how many options to offer, then for each one: the day, when (morning, noon, afternoon, evening, night, or an exact hour), where, what you could do, and an optional note. You can also pick them in a keyboard calendar with `npm run choose-times`.
+5. **Food and drinks:** should they choose food, drinks, both or neither, and do you keep or edit the default menus?
+6. **Your Formspree form link**, where replies are sent.
+7. **GIFs:** which of the six pages get one, and a GIPHY link or a clip you filmed for each.
+8. **A read-back summary** to confirm before anything is written.
+9. **Where to host it:** Netlify, Cloudflare, GitHub Pages, self-hosted or another static host.
+
+Not asked: the skin (always the pink "blush" unless you ask), the timezone (your computer's) and the length of the date (2 hours).
 
 ## Use it by hand
 
@@ -12,14 +44,6 @@ A small, free, static website: a playful date invitation with a growing Yes butt
 2. Open its `index.html` to preview.
 3. Run `npm run build` and host the `dist/` folder on any static host (Netlify: drag it onto `app.netlify.com/drop`).
 4. Replies arrive by email through a free [Formspree](https://formspree.io) form. Put your form link in `config.js` as `endpoint`.
-
-## Files
-
-| Path | What it is |
-|---|---|
-| `.claude-plugin/plugin.json` | Plugin manifest |
-| `skills/date-invitation/SKILL.md` | The interview and deploy instructions for the agent |
-| `skills/date-invitation/template/` | The invitation website: `index.html`, `style.css`, `app.js`, `config.js` (all the content), `choose-times.html` (calendar picker for dates and times), `choose-gif.html` and `giphy/` (the optional GIPHY picker), `scripts/` and `.github/workflows/` (build and the daily GIPHY check), and an empty `gifs/` folder for your own clips |
 
 ## Notes
 
@@ -34,7 +58,7 @@ A small, free, static website: a playful date invitation with a growing Yes butt
 
 ### The simple way: paste a link (no account, no key)
 
-Open a GIF on giphy.com, copy its page link, and run `npm run giphy-id -- "https://giphy.com/gifs/your-gif-here"`. It prints the entry (the ID only, never a media URL); put it in `images.<page>.giphy` in `config.js`. The invitation then shows the GIF with GIPHY's own embed, which needs only the ID.
+Open a GIF on giphy.com, copy its page link, and put it in `config.js` as `images.<page>.giphy`, for example `giphy: "https://giphy.com/gifs/your-gif-here"`. The invitation keeps only the ID from the link (never a media URL) and shows the GIF with GIPHY's own embed.
 
 ### Optional: an API key, for searching
 

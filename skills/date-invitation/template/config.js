@@ -11,7 +11,7 @@ window.CONFIG = {
   effect: "confetti", // confetti | hearts | stars | balloons | snow | roses
 
   // GIF slots. Empty ones show "Placeholder for your GIF" so you can't miss them; the build lists them.
-  // To fill one: `giphy: { id, ... }` (run `npm run giphy-id -- <GIPHY link>`, or pick on choose-gif.html),
+  // To fill one: `giphy: "https://giphy.com/gifs/<your-gif>"` (a GIPHY page link; only its ID is used), or pick on choose-gif.html,
   // or `url` = your own clip in gifs/ (.mp4, .webm, .gif) or a direct link to one. Never paste media.giphy.com links.
   // `hide: true` removes the box for that page. If a GIF fetched through the API can't be shown, a "GIF unavailable" box appears instead.
   images: {

@@ -4,11 +4,11 @@ A small, free, static website: a playful date invitation with a growing Yes butt
 
 ## See it first
 
-**Live demo:** https://date-invitation-demo.date-invitation-site.workers.dev (made for "Alex", with drawn GIFs; demo replies go to a demo inbox).
+**Live demo:** https://date-invitation-demo.date-invitation-site.workers.dev (made for "John Doe", with drawn GIFs; demo replies go to a demo inbox).
 
 What the invitee goes through, page by page:
 
-1. **Opening ticket:** "Alex, will you go on a date with me?" and an "Open your invitation" button.
+1. **Opening ticket:** "John Doe, will you go on a date with me?" and an "Open your invitation" button.
 2. **The question:** each "No" shows a new message, makes Yes bigger and No smaller. After the last message a sad page opens with a "Try again 🥺" button.
 3. **Yes:** a celebration effect (confetti in the demo), then "Let's plan it".
 4. **Pick a date** from the options you offered, each with its own time (or part of the day), place and note.
